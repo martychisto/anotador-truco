@@ -1,0 +1,38 @@
+name: Publicar anotador
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          npm run build
+          cmp index.html dist/index.html
+          grep -Fq '<title>Anotador de truco</title>' dist/index.html
+          node -e "new Function(require('fs').readFileSync('dist/index.html','utf8').split('<script>')[1].split('</script>')[0])"
+  publicar:
+    needs: comprobar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publicar HTML verificado
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          gh api "repos/$repo/contents/index.html?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > index.html
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create "web-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" index.html --repo "$repo" --target "$GITHUB_SHA" --title "Anotador ${GITHUB_SHA:0:7}" --notes "Versión web verificada" --latest
