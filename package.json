@@ -1,0 +1,1 @@
+{"name":"anotador-truco","private":true,"scripts":{"build":"node build.js","start":"node server/index.js","dev":"node server/index.js","server":"node server/index.js","preview":"node server/index.js"}}
