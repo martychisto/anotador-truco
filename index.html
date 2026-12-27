@@ -30,7 +30,6 @@ i:nth-child(2){left:100%;transform:rotate(180deg)}
 i:nth-child(3){left:100%;top:100%;transform:rotate(-90deg)}
 i:nth-child(4){top:100%}
 i:nth-child(5){left:88%;top:12%;width:107%;transform:rotate(135deg)}
-.off{opacity:.13;filter:grayscale(1)}
 aside{display:grid;justify-items:center;gap:12px}
 aside button{border-radius:50%;border:3px solid;width:clamp(48px,13vw,66px);aspect-ratio:1;background:#14070044;box-shadow:0 2px 5px #0005;position:relative}
 aside button:before,aside button:first-child:after{content:"";position:absolute;inset:calc(50% - 1.6px) 21%;background:currentColor;border-radius:4px}
@@ -86,7 +85,8 @@ function render(){
       html+='<div class="half" aria-hidden="true">'
       for(let row=0;row<3;row++){
         html+='<div class="box">'
-        for(let j=0;j<5;j++)html+=base+row*5+j<points[t]?'<i></i>':'<i class="off"></i>'
+        const count=Math.min(5,Math.max(0,points[t]-base-row*5))
+        html+='<i></i>'.repeat(count)
         html+='</div>'
       }
       html+='</div>'
